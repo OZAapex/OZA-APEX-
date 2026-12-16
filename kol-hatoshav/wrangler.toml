@@ -1,0 +1,25 @@
+name = "kol-hatoshav"
+main = "worker/index.js"
+compatibility_date = "2026-11-14"
+
+[assets]
+directory = "./site"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kol-hatoshav-db"
+database_id = "REPLACE_WITH_NEW_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Optional only for private image attachments. Do not make this bucket public.
+# [[r2_buckets]]
+# binding = "PHOTOS"
+# bucket_name = "kol-hatoshav-private-photos"
+
+# SERVICE_ENABLED is intentionally not set here.
+# Enable only after formal municipal agreement, security review,
+# real Cloudflare Access policy, D1 migrations, Turnstile, and staff seeding.
+# ACCESS_TEAM_DOMAIN and ACCESS_AUD: configure as vars in Cloudflare dashboard.
+# TURNSTILE_SITE_KEY: public var. TURNSTILE_SECRET: encrypted Wrangler secret.
