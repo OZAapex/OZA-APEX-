@@ -11,7 +11,7 @@ const randomHex=(n)=>Array.from(crypto.getRandomValues(new Uint8Array(n))).map(n
 const hash=async(s)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',ENCODER.encode(s)))).map(n=>n.toString(16).padStart(2,'0')).join('');
 const date=()=>new Date().toISOString();
 const live=e=>e.SERVICE_ENABLED==='true'&&!!e.DB&&!!e.TURNSTILE_SECRET&&!!e.TURNSTILE_SITE_KEY&&!!e.ACCESS_AUD&&!!e.ACCESS_TEAM_DOMAIN;
-const orgs=async e=>(await e.DB.prepare('SELECT id,slug,name_he,name_ar,name_en FROM municipalities WHERE active=1 ORDER BY name_he').all()).results;
+const orgs=async e=>(await e.DB.prepare('SELECT id,slug,name_he,name_ar,name_en,active,authority_type,official_code FROM municipalities ORDER BY name_he').all()).results;
 const reportView=r=>({id:r.id,municipality_id:r.municipality_id,category:r.category,location:r.location,description:r.description,status:r.status,assigned_department:r.assigned_department,priority:r.priority,created_at:r.created_at,updated_at:r.updated_at,photo:r.photo_key?`/api/staff/reports/${encodeURIComponent(r.id)}/photo`:null});
 function cleanString(s,low,high){return typeof s==='string'&&s.trim().length>=low&&s.trim().length<=high&&!/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(s)}
 async function bodyJson(request,maxBytes=1100000){const type=request.headers.get('content-type')||'';if(!type.startsWith('application/json'))throw Error('JSON required');const len=Number(request.headers.get('content-length')||0);if(len>maxBytes)throw Error('Payload too large');const text=await request.text();if(text.length>maxBytes)throw Error('Payload too large');return JSON.parse(text)}
@@ -88,6 +88,15 @@ export default {async fetch(request,env){
       }
       if(staff.role!=='superadmin')return invalid('Forbidden',403);
       if(path==='/api/admin/municipalities'&&request.method==='GET')return json({municipalities:await orgs(env)});
+      const toggleOrg=path.match(/^\/api\/admin\/municipalities\/([a-z0-9-]{2,50})$/);
+      if(toggleOrg&&request.method==='PATCH'){
+        // Onboard an authority only after verifying the municipality and obtaining consent.
+        const x=await bodyJson(request,500);
+        if(typeof x.active!=='boolean')return invalid('Boolean active required');
+        const result=await env.DB.prepare('UPDATE municipalities SET active=? WHERE id=?').bind(x.active?1:0,toggleOrg[1]).run();
+        if(!result.meta?.changes)return invalid('Unknown municipality',404);
+        return json({ok:true,id:toggleOrg[1],active:x.active});
+      }
       if(path==='/api/admin/staff'&&request.method==='GET'){
         // Only the authorized platform owner receives a staff directory.
         const rows=(await env.DB.prepare('SELECT email,role,municipality_id,active FROM staff_members ORDER BY email LIMIT 500').all()).results;
@@ -95,7 +104,7 @@ export default {async fetch(request,env){
       }
       if(path==='/api/admin/municipalities'&&request.method==='POST'){
         const x=await bodyJson(request,3000);if(!cleanString(x.name_he,2,100)||!cleanString(x.name_ar,2,100)||!/^[-a-z0-9]{3,45}$/.test(x.slug||''))return invalid('Invalid municipality');
-        const id=crypto.randomUUID();await env.DB.prepare('INSERT INTO municipalities (id,slug,name_he,name_ar,name_en) VALUES (?,?,?,?,?)').bind(id,x.slug,x.name_he.trim(),x.name_ar.trim(),safeText(x.name_en||x.name_he,100)).run();return json({id},201);
+        const id=crypto.randomUUID();await env.DB.prepare('INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active) VALUES (?,?,?,?,?,0)').bind(id,x.slug,x.name_he.trim(),x.name_ar.trim(),safeText(x.name_en||x.name_he,100)).run();return json({id},201);
       }
       if(path==='/api/admin/staff'&&request.method==='POST'){
         const x=await bodyJson(request,2000);if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x.email||'')||!['staff','municipal_manager'].includes(x.role)||typeof x.municipality_id!=='string')return invalid('Invalid staff fields');
