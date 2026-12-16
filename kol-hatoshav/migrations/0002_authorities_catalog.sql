@@ -1,6 +1,6 @@
--- Kol HaToshav catalog: 259 local authorities, directory only. NO authority is activated by this migration.
--- Sources: data.gov.il CBS local-authority dictionary (May 2026), avivizel/oservice August 2026 cross-check; regional directory.
--- 'active' means an independently onboarded authority permitted to receive real requests.
+-- Authorities directory: 259 entries, all INACTIVE until verified municipal consent.
+-- Sources: CBS master 2026, registry crosscheck 28 Aug 2026 and regional directory.
+-- Pre-existing active authorities keep their activation status.
 ALTER TABLE municipalities ADD COLUMN authority_type TEXT NOT NULL DEFAULT 'local';
 ALTER TABLE municipalities ADD COLUMN official_code INTEGER;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_municipalities_official_code ON municipalities(official_code) WHERE official_code IS NOT NULL;
@@ -260,6 +260,6 @@ INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_typ
 INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-538','la-538','שעב','שעב','שעב',0,'local',538) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
 INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-3826','la-3826','שער שומרון','שער שומרון','שער שומרון',0,'local',3826) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
 INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-8800','la-8800','שפרעם','شفا عمرو','שפרעם',0,'city',8800) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
-INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-5000','la-5000','תל אביב - יפו','تل أبيب يافا','תל אביב - יפו',0,'city',5000) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
+INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-5000','la-5000','תל אביב - יפו','تل أبيب يافا','Tel Aviv-Yafo',0,'city',5000) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
 INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-154','la-154','תל מונד','תל מונד','תל מונד',0,'local',154) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
 INSERT INTO municipalities (id,slug,name_he,name_ar,name_en,active,authority_type,official_code) VALUES ('la-1054','la-1054','תל שבע','תל שבע','תל שבע',0,'local',1054) ON CONFLICT(id) DO UPDATE SET name_he=excluded.name_he,name_ar=excluded.name_ar,name_en=excluded.name_en,authority_type=excluded.authority_type,official_code=excluded.official_code;
