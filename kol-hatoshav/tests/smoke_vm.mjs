@@ -9,6 +9,8 @@ const location={hash:'',protocol:'file:'};
 class FakeFD{constructor(el){this.data=el.data} get(k){return this.data[k]} entries(){return Object.entries(this.data)} }
 const ctx={console,Date,Math,JSON,String,Number,Intl,Set,Map,Uint8Array,TextEncoder,crypto:webcrypto,document:doc,window:{addEventListener(){},scrollTo(){}},location,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},FormData:FakeFD,navigator:{clipboard:{writeText:async()=>{}}},scrollTo(){},queueMicrotask,clearTimeout,setTimeout,fetch:async()=>{throw Error('not called')}};
 ctx.window.window=ctx.window;
+vm.runInNewContext(fs.readFileSync(fileURLToPath(new URL('../site/municipalities.js', import.meta.url)),'utf-8'),ctx,{timeout:2000});
+assert.equal(ctx.window.KTH_MUNICIPALITIES.length,259);
 vm.runInNewContext(fs.readFileSync(fileURLToPath(new URL('../site/app.js', import.meta.url)),'utf-8'),ctx,{timeout:2000});
 const click=(action,attrs={})=>{events.click({target:{closest(){return{dataset:{action,...attrs},disabled:false}},dataset:{}},preventDefault(){}})};
 const input=(name,value)=>events.input({target:{name,value}});
@@ -18,7 +20,7 @@ const flush=async()=>{await new Promise(r=>setTimeout(r,0));};
 assert(root.innerHTML.includes('קול התושב'));console.log('Home rendered, length',root.innerHTML.length);
 click('language',{lang:'ar'});assert(root.innerHTML.includes('صوتك مهم'));assert(doc.documentElement.dir==='rtl');
 click('nav',{page:'report'}); assert(root.innerHTML.includes('شو نوع المشكلة'));
-click('category',{value:'lighting'}); click('next-step');assert(root.innerHTML.includes('مكان المشكلة'));
+click('category',{value:'lighting'}); click('next-step');assert(root.innerHTML.includes('مكان المشكلة'));assert.equal((root.innerHTML.match(/<option value=\"(?:la-|rc-)/g)||[]).length,259);assert(root.innerHTML.includes('عرابة'));console.log('259 distinct municipalities available in Arabic report form');
 input('location','شارع المركز قرب المدرسة');click('next-step');assert(root.innerHTML.includes('احكيلنا'));
 input('description','يوجد عمود إنارة لا يعمل منذ عدة أيام بالقرب من المدرسة');click('next-step');assert(root.innerHTML.includes('تأكيد وإرسال'));
 click('submit-report');await flush(); assert(root.innerHTML.includes('تم إنشاء البلاغ بنجاح'));
