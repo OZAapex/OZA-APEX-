@@ -1,0 +1,16 @@
+{
+  "name": "kol-hatoshav",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Privacy-first multilingual municipal issue reporting — interactive demo and optional Cloudflare Worker backend",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:create": "wrangler d1 create kol-hatoshav-db",
+    "db:migrate": "wrangler d1 migrations apply kol-hatoshav-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "4.148.0"
+  }
+}
