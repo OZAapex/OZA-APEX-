@@ -16,7 +16,7 @@
 3. تأكد أن اسم Worker هو `kol-hatoshav` وأن Build/Deploy command هو `npx wrangler deploy`. لا تدخل أسرارًا ضمن GitHub ولا في ملفات الواجهة.
 4. نفّذ `npm ci` بعد توليد `package-lock.json` محليًا، أو `npm install` عند أول إعداد. تأكد من إصدار Wrangler المطابق والتحديثات الأمنية قبل الإنتاج.
 5. من بيئة محلية آمنة أو Cloudflare dashboard أنشئ قاعدة D1 باسم `kol-hatoshav-db`. بمثال CLI: `npx wrangler d1 create kol-hatoshav-db`، ثم استبدل `REPLACE_WITH_NEW_D1_DATABASE_ID` في `wrangler.toml` بالمعرف الذي صدر.
-6. نفّذ الهجرة: `npx wrangler d1 migrations apply kol-hatoshav-db --remote`.
+6. نفّذ الهجرتين بالترتيب: `npx wrangler d1 migrations apply kol-hatoshav-db --remote`؛ تشمل `0001_init.sql` و`0002_authorities_catalog.sql` لاستيراد 259 سلطة **غير مفعّلة افتراضيًا**.
 7. اضبط Cloudflare Zero Trust Access لحماية `/api/staff/*` و`/api/admin/*`، بما فيه جميع الصفحات/النقاط الإدارية، باستخدام تسجيل دخول الموظفين (MFA بحسب السياسة). اضبط `ACCESS_TEAM_DOMAIN` و`ACCESS_AUD` الخاصة بتطبيق Access نفسه؛ الـ Worker يتحقق من التوقيع/issuer/audience ثم يقرأ الدور من جدول `staff_members`.
 8. أنشئ موقع Turnstile للمجال/الدومين واضبط `TURNSTILE_SITE_KEY` كمتغير عام و`TURNSTILE_SECRET` عبر `wrangler secret put` أو شاشة أسرار Cloudflare، **لا تسجّل السر في GitHub**.
 9. عيّن مسؤولًا واحدًا فقط في جدول `staff_members` بدور `superadmin` وبالبريد الذي تم التحقق منه في Access. لا تنسخ أي مثال بريد من الاختبارات. تحقق من الصلاحيات في بيئة خاصة قبل الوصول العام.
@@ -42,3 +42,12 @@
 - https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/
 - https://developers.cloudflare.com/cloudflare-one/identity/
 - https://developers.cloudflare.com/turnstile/get-started/
+
+
+## دليل السلطات المحلية (v1.2)
+
+- يجب تشغيل **الهجرتين** بالترتيب؛ هجرة `0002_authorities_catalog.sql` تضيف جميع أسماء السلطات إلى الدليل وتبقي `active=0`، ما لم تكن سلطة فعّلت سابقًا بطريقة موثقة.
+- تظهر السلطة في قائمة اختيار المواطن، لكن يُرفض إرسال بلاغ فعلي لها إلى أن يتم التحقق من جهة الاتصال الرسمية وتفعيلها في لوحة الإدارة المحمية.
+- بعد التحقق من تفويض السلطة وإنشاء موظفيها وحماية تسجيل الدخول، يمكن للمشرف الأعلى تفعيلها عبر `PATCH /api/admin/municipalities/<id>` مع `{"active":true}`.
+- لا تمنح كل المجالس إمكان قراءة البلاغات: جميع طلبات موظفي المجلس تفلتر حسب `municipality_id` المستخرج من حساب الموظف الموثق، ويُفحص نفس القيد عند تعديل الحالات ومشاهدة الصور.
+- العرض المنشور على GitHub Pages **تجريبي فقط** ولا يحفظ شكاوى حقيقية على خادم.
