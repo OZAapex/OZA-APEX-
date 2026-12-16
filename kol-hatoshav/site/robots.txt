@@ -1,0 +1,3 @@
+# This site is an unapproved demonstration, not an official municipal channel.
+User-agent: *
+Disallow: /
