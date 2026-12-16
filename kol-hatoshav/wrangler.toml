@@ -10,7 +10,7 @@ run_worker_first = ["/api/*"]
 [[d1_databases]]
 binding = "DB"
 database_name = "kol-hatoshav-db"
-database_id = "REPLACE_WITH_NEW_D1_DATABASE_ID"
+database_id = "1ad1e12a-410c-445b-916e-5934905980b2"
 migrations_dir = "migrations"
 
 # Optional only for private image attachments. Do not make this bucket public.
